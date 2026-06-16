@@ -1,0 +1,151 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    /* Calm indigo/blue accent — edtech feel */
+    --primary: 222 89% 55%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 222 89% 96%;
+    --accent-foreground: 222 89% 35%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 222 89% 55%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222 47% 8%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 11%;
+
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 217 33% 20%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 63% 45%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 33% 20%;
+    --input: 217 33% 22%;
+    --ring: 217 91% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* KaTeX should inherit color and not overflow horizontally on mobile */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+/* Markdown / prose styling without the typography plugin */
+.prose-study {
+  @apply text-sm leading-relaxed text-foreground;
+}
+.prose-study h1 {
+  @apply mt-6 mb-3 text-2xl font-bold tracking-tight;
+}
+.prose-study h2 {
+  @apply mt-6 mb-2 text-xl font-semibold tracking-tight;
+}
+.prose-study h3 {
+  @apply mt-4 mb-2 text-lg font-semibold;
+}
+.prose-study p {
+  @apply my-3;
+}
+.prose-study ul {
+  @apply my-3 list-disc space-y-1 pl-6;
+}
+.prose-study ol {
+  @apply my-3 list-decimal space-y-1 pl-6;
+}
+.prose-study li {
+  @apply leading-relaxed;
+}
+.prose-study strong {
+  @apply font-semibold text-foreground;
+}
+.prose-study a {
+  @apply text-primary underline underline-offset-2;
+}
+.prose-study code {
+  @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em];
+}
+.prose-study pre {
+  @apply my-3 overflow-x-auto rounded-lg bg-muted p-4 text-[0.85em];
+}
+.prose-study pre code {
+  @apply bg-transparent p-0;
+}
+.prose-study blockquote {
+  @apply my-3 border-l-2 border-border pl-4 italic text-muted-foreground;
+}
+.prose-study table {
+  @apply my-3 w-full border-collapse text-sm;
+}
+.prose-study th,
+.prose-study td {
+  @apply border border-border px-3 py-2 text-left;
+}
+.prose-study hr {
+  @apply my-6 border-border;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-border;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
