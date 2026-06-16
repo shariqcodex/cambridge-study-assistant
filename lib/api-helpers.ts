@@ -12,7 +12,7 @@ export interface BaseRequestBody {
 
 export function parseBase(body: Record<string, unknown>): BaseRequestBody {
   const provider = (body.provider as Provider) || "openai";
-  if (provider !== "openai" && provider !== "groq") {
+  if (provider !== "openai" && provider !== "groq" && provider !== "gemini") {
     throw new AiError("Invalid provider.", 400);
   }
   return {

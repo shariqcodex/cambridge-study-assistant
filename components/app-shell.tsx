@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SettingsDialog } from "@/components/settings-dialog";
 import { useSettings } from "@/lib/use-settings";
+import { PROVIDER_DEFAULTS } from "@/lib/types";
 
 interface SettingsContextValue {
   openSettings: () => void;
@@ -152,7 +153,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             )}
             <span className="hidden text-xs text-muted-foreground sm:inline">
-              {settings.provider === "openai" ? "OpenAI" : "Groq"}
+              {PROVIDER_DEFAULTS[settings.provider].label}
             </span>
             <ThemeToggle />
             <Button

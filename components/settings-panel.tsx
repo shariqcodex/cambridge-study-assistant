@@ -76,6 +76,7 @@ export function SettingsPanel() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="openai">OpenAI</SelectItem>
+            <SelectItem value="gemini">Google Gemini (free)</SelectItem>
             <SelectItem value="groq">Groq</SelectItem>
           </SelectContent>
         </Select>
@@ -88,7 +89,13 @@ export function SettingsPanel() {
           <Input
             id="apiKey"
             type={showKey ? "text" : "password"}
-            placeholder={provider === "openai" ? "sk-..." : "gsk_..."}
+            placeholder={
+              provider === "openai"
+                ? "sk-..."
+                : provider === "gemini"
+                  ? "AIza..."
+                  : "gsk_..."
+            }
             value={settings.apiKey}
             onChange={(e) => update({ apiKey: e.target.value })}
             className="pr-10"
@@ -103,9 +110,9 @@ export function SettingsPanel() {
             {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <div className="space-y-1 text-xs text-muted-foreground">
           {provider === "openai" ? (
-            <>
+            <p>
               Get a key at{" "}
               <a
                 className="underline"
@@ -116,9 +123,29 @@ export function SettingsPanel() {
                 platform.openai.com
               </a>
               . Leave blank to use the OPENAI_API_KEY env var.
+            </p>
+          ) : provider === "gemini" ? (
+            <>
+              <p>
+                Get a free key at{" "}
+                <a
+                  className="underline"
+                  href="https://aistudio.google.com/apikey"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  aistudio.google.com
+                </a>{" "}
+                — no credit card needed. Leave blank to use the GEMINI_API_KEY
+                env var.
+              </p>
+              <p className="text-muted-foreground/80">
+                Note: on Google&apos;s free tier, prompts may be used to improve
+                their models — avoid sending sensitive data.
+              </p>
             </>
           ) : (
-            <>
+            <p>
               Get a key at{" "}
               <a
                 className="underline"
@@ -128,10 +155,11 @@ export function SettingsPanel() {
               >
                 console.groq.com
               </a>
-              . Leave blank to use the GROQ_API_KEY env var.
-            </>
+              . Leave blank to use the GROQ_API_KEY env var. Groq&apos;s free
+              models are text-only — use Gemini or OpenAI for images.
+            </p>
           )}
-        </p>
+        </div>
       </div>
 
       {/* Model overrides */}

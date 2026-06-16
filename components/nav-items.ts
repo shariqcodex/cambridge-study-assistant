@@ -1,5 +1,6 @@
 import {
   BookOpenCheck,
+  Bot,
   GraduationCap,
   History,
   LayoutDashboard,
@@ -34,6 +35,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Ask a Question",
     icon: MessageSquareText,
     description: "Worked answers to open-ended questions, with follow-ups",
+  },
+  {
+    href: "/assistant",
+    label: "AI Assistant",
+    icon: Bot,
+    description: "A general-purpose AI chat assistant for anything",
   },
   {
     href: "/notes",

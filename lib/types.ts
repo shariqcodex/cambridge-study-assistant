@@ -1,6 +1,6 @@
 // Shared types used across client and server.
 
-export type Provider = "openai" | "groq";
+export type Provider = "openai" | "groq" | "gemini";
 
 export interface AppSettings {
   provider: Provider;
@@ -10,15 +10,25 @@ export interface AppSettings {
   visionModel: string;
 }
 
-export const PROVIDER_DEFAULTS: Record<
-  Provider,
-  { label: string; textModel: string; visionModel: string; supportsVision: boolean }
-> = {
+export interface ProviderDefault {
+  label: string;
+  textModel: string;
+  visionModel: string;
+  supportsVision: boolean;
+  // Model used for image generation; empty string => provider can't generate.
+  imageModel: string;
+  // True when this provider's free/default tier reads images well.
+  goodForVision: boolean;
+}
+
+export const PROVIDER_DEFAULTS: Record<Provider, ProviderDefault> = {
   openai: {
     label: "OpenAI",
     textModel: "gpt-4o-mini",
     visionModel: "gpt-4o-mini",
     supportsVision: true,
+    imageModel: "gpt-image-1",
+    goodForVision: true,
   },
   groq: {
     label: "Groq",
@@ -26,6 +36,18 @@ export const PROVIDER_DEFAULTS: Record<
     // Llama 4 Scout is multimodal on Groq; the text default cannot do vision.
     visionModel: "meta-llama/llama-4-scout-17b-16e-instruct",
     supportsVision: true,
+    imageModel: "",
+    goodForVision: false,
+  },
+  gemini: {
+    label: "Google Gemini",
+    // Flash tier is free-eligible and reads text, images and PDFs natively.
+    textModel: "gemini-2.5-flash",
+    visionModel: "gemini-2.5-flash",
+    supportsVision: true,
+    // GA "Nano Banana" image model (the older "-preview" name was retired).
+    imageModel: "gemini-2.5-flash-image",
+    goodForVision: true,
   },
 };
 

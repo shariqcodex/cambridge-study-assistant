@@ -2,12 +2,14 @@
 
 import {
   type AppSettings,
+  type ChatTurn,
   type SavedItem,
   PROVIDER_DEFAULTS,
 } from "@/lib/types";
 
 const SETTINGS_KEY = "csa:settings";
 const HISTORY_KEY = "csa:history";
+const ASSISTANT_KEY = "csa:assistant";
 
 export const DEFAULT_SETTINGS: AppSettings = {
   provider: "openai",
@@ -76,4 +78,16 @@ export function clearHistory(): void {
   if (typeof window === "undefined") return;
   localStorage.removeItem(HISTORY_KEY);
   window.dispatchEvent(new Event("csa:history-changed"));
+}
+
+// --- Assistant: persist the active conversation across reloads ---
+export function loadAssistantThread(): ChatTurn[] {
+  if (typeof window === "undefined") return [];
+  return safeParse<ChatTurn[]>(localStorage.getItem(ASSISTANT_KEY), []);
+}
+
+export function saveAssistantThread(turns: ChatTurn[]): void {
+  if (typeof window === "undefined") return;
+  if (turns.length === 0) localStorage.removeItem(ASSISTANT_KEY);
+  else localStorage.setItem(ASSISTANT_KEY, JSON.stringify(turns));
 }

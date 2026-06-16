@@ -35,19 +35,26 @@ npm start
 You can supply a key in **two** ways (the in-app key wins if both are present):
 
 ### 1. In the app (recommended for local use)
-Open **Settings**, choose **OpenAI** or **Groq**, paste your key, and click
-**Run test**. The key is stored only in your browser's `localStorage` and is
-sent only to the provider you choose, via this app's own `/api/*` routes. It is
-**never** bundled into client-side JavaScript.
+Open **Settings**, choose **OpenAI**, **Google Gemini** or **Groq**, paste your
+key, and click **Run test**. The key is stored only in your browser's
+`localStorage` and is sent only to the provider you choose, via this app's own
+`/api/*` routes. It is **never** bundled into client-side JavaScript.
 
 - OpenAI keys: <https://platform.openai.com/api-keys>
+- **Google Gemini keys (free, no credit card):** <https://aistudio.google.com/apikey>
 - Groq keys: <https://console.groq.com/keys>
 
+> **Getting a free Gemini key:** go to <https://aistudio.google.com/apikey>,
+> sign in with a Google account, click **Create API key**, and copy it. No
+> billing setup is required. Note that on Google's free tier, prompts may be used
+> to improve their models, so avoid sending sensitive data.
+
 ### 2. Via environment variables (optional fallback)
-Copy `.env.example` to `.env.local` and fill in either key:
+Copy `.env.example` to `.env.local` and fill in any key:
 
 ```bash
 OPENAI_API_KEY=sk-...
+GEMINI_API_KEY=AIza...
 GROQ_API_KEY=gsk_...
 ```
 
@@ -55,29 +62,42 @@ If the Settings key is blank, the matching env var is used automatically.
 
 ---
 
+## Providers at a glance
+
+| Provider          | Cost            | Reads images / PDFs | Image generation | Notes                          |
+| ----------------- | --------------- | ------------------- | ---------------- | ------------------------------ |
+| **Google Gemini** | Free tier       | ✅ Yes (native)      | ✅ Yes            | Best free option for images    |
+| **OpenAI**        | Paid            | ✅ Yes               | ✅ Yes            | Reliable, paid per token       |
+| **Groq**          | Free, very fast | ⚠️ Text-only default | ❌ No             | Fastest for text-only tasks    |
+
+One-line summary: **Gemini** (free, reads images/PDFs) vs **Groq** (free, fast,
+text-only) vs **OpenAI** (paid, reads images).
+
 ## Recommended models
 
-The app calls the **Chat Completions** API, which both providers expose in an
-OpenAI-compatible form — only the `baseURL` differs (`lib/ai.ts`).
+The app calls the **Chat Completions** API, which all three providers expose in
+an OpenAI-compatible form — only the `baseURL` differs (`lib/ai.ts`).
 
-| Task            | OpenAI default | Groq default                              |
-| --------------- | -------------- | ----------------------------------------- |
-| Text            | `gpt-4o-mini`  | `llama-3.3-70b-versatile`                 |
-| Vision (images) | `gpt-4o-mini`  | `meta-llama/llama-4-scout-17b-16e-instruct` |
+| Task            | OpenAI        | Google Gemini      | Groq                                        |
+| --------------- | ------------- | ------------------ | ------------------------------------------- |
+| Text            | `gpt-4o-mini` | `gemini-2.5-flash` | `llama-3.3-70b-versatile`                   |
+| Vision (images) | `gpt-4o-mini` | `gemini-2.5-flash` | `meta-llama/llama-4-scout-17b-16e-instruct` |
+| Image creation  | `gpt-image-1` | `gemini-2.5-flash-image` | _not supported_              |
 
-You can override either model in **Settings**.
+You can override the text/vision models in **Settings**.
 
-> **Important — Groq vision:** Groq's text models (e.g.
-> `llama-3.3-70b-versatile`) **cannot** read images. For image tasks (MCQ from a
-> photo, asking about a diagram) Groq needs a **vision-capable** model such as
-> `meta-llama/llama-4-scout-17b-16e-instruct`. If you select a text-only Groq
-> model and attach an image, the app shows a clear message telling you to switch
-> the vision model or use OpenAI. OpenAI's `gpt-4o-mini` handles both text and
-> vision.
+> **Vision routing:** For image tasks (MCQ from a photo, asking about a diagram,
+> image creation in the Assistant), **Google Gemini is the recommended default —
+> it's free and reads images natively.** OpenAI also works. Groq's free default
+> models are **text-only**: if you attach an image while on Groq, the app shows a
+> clear inline message telling you to switch to Gemini or OpenAI (it never fails
+> silently). You can still pick a Groq vision model
+> (`meta-llama/llama-4-scout-17b-16e-instruct`) manually in Settings.
 >
 > Model availability changes over time — check the current lists
-> (<https://platform.openai.com/docs/models>, <https://console.groq.com/docs/models>)
-> and override the model names in Settings if needed.
+> (<https://platform.openai.com/docs/models>, <https://ai.google.dev/gemini-api/docs/models>,
+> <https://console.groq.com/docs/models>) and override the model names in
+> Settings if needed.
 
 ---
 
@@ -88,6 +108,14 @@ You can override either model in **Settings**.
   (High/Medium/Low). Math/chemistry rendered with KaTeX. Save to history.
 - **Ask a Question** — exam-style worked answers with image support and
   follow-up messages (the full thread is sent to the model each turn).
+- **AI Assistant** — a general-purpose chat assistant (like Claude/ChatGPT) with
+  **streaming** responses, image attachments, and an **Image creation** mode. The
+  conversation is saved on your device. Image generation offers two engines:
+  - **Free (Flux)** — via [Pollinations.AI](https://pollinations.ai), no API key
+    or billing required. This is the default and works on any provider.
+  - **Provider (paid)** — OpenAI `gpt-image-1` or Gemini `gemini-2.5-flash-image`,
+    higher quality but billed to your account (Gemini's free tier does **not**
+    include image generation).
 - **Notes Generator** — upload a PDF (chapter/past paper); text is extracted
   server-side, chunked if long, and turned into clean Markdown notes. Pick
   Brief / Standard / Detailed and an optional subject. Copy, download `.md`, or

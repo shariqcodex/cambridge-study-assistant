@@ -15,6 +15,7 @@ import {
   ConfidenceBadge,
   ErrorAlert,
   NoKeyHint,
+  VisionTip,
 } from "@/components/feedback";
 import { SaveDialog } from "@/components/save-dialog";
 import { useSettings } from "@/lib/use-settings";
@@ -70,6 +71,7 @@ export default function McqPage() {
         description="Upload images or PDFs of multiple-choice questions, or paste them as text. Get the correct option, a justification, a worked explanation and a confidence level."
       />
       <NoKeyHint />
+      <VisionTip />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-4">

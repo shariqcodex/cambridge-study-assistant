@@ -57,6 +57,57 @@ export async function callApi<T>(
 }
 
 /**
+ * POST to a streaming route and invoke `onDelta` with each text chunk as it
+ * arrives. Returns the full accumulated text. If the server responds with a
+ * non-OK status (e.g. bad key), its JSON error is thrown before streaming.
+ */
+export async function streamApi(
+  path: string,
+  settings: AppSettings,
+  body: Record<string, unknown>,
+  onDelta: (full: string) => void,
+  signal?: AbortSignal,
+): Promise<string> {
+  const models = effectiveModels(settings);
+  const res = await fetch(`/api/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal,
+    body: JSON.stringify({
+      provider: settings.provider,
+      apiKey: settings.apiKey,
+      model: models.textModel,
+      visionModel: models.visionModel,
+      ...body,
+    }),
+  });
+
+  if (!res.ok || !res.body) {
+    let message = `Request failed (${res.status})`;
+    try {
+      const data = await res.json();
+      if (data?.error) message = data.error;
+    } catch {
+      /* ignore */
+    }
+    const err = new Error(message) as ApiError;
+    err.status = res.status;
+    throw err;
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let full = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    full += decoder.decode(value, { stream: true });
+    onDelta(full);
+  }
+  return full;
+}
+
+/**
  * POST multipart/form-data (for PDF uploads), attaching provider/key/models.
  */
 export async function callApiForm<T>(
